@@ -1,28 +1,38 @@
-// Glisse et Peins : toujours la dernière version, copie de secours hors connexion
-const V = 'gp-v2';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+// Billes Malines — service worker
+// Pages HTML : toujours la version en ligne (sans cache), sinon la copie hors connexion.
+// Images et autres fichiers : copie locale, rafraîchie en arrière-plan.
+const V = 'bm-v3';
+const CORE = ['./', 'index.html', 'glisse.html', 'miroir.html', 'couleurs.html', 'echo.html',
+  'billes2.webmanifest', 'bm-icon-192.png', 'bm-icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  self.skipWaiting();
+  e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u =>
+    fetch(u, { cache: 'no-cache' }).then(r => r.ok && c.put(u, r)).catch(() => {})))));
 });
+
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k !== V).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
+
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET') return;
-  const page = req.mode === 'navigate' || req.url.endsWith('.html') || req.url.endsWith('/');
-  if (page) {
-    // la page du jeu : réseau d'abord, copie seulement sans connexion
-    e.respondWith(fetch(req, {cache: 'no-store'}).then(r => {
-      const copy = r.clone(); caches.open(V).then(c => c.put(req, copy)); return r;
-    }).catch(() => caches.match(req, {ignoreSearch: true}).then(r => r || caches.match('index.html'))));
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const isPage = req.mode === 'navigate' || req.destination === 'document' || /\.html?$|\/$/.test(new URL(req.url).pathname);
+  if (isPage) {
+    e.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(k => k.put(req, c)); } return r; })
+        .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
+    );
     return;
   }
-  // le reste (icônes, polices) : copie d'abord, mise à jour en arrière-plan
-  e.respondWith(caches.open(V).then(async c => {
-    const hit = await c.match(req, {ignoreSearch: true});
-    const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; }).catch(() => hit);
-    return hit || net;
-  }));
+  e.respondWith(
+    caches.match(req).then(hit => {
+      const net = fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(k => k.put(req, c)); } return r; }).catch(() => hit);
+      return hit || net;
+    })
+  );
 });
