@@ -32,6 +32,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .ico{width:50px;padding:0;border-radius:18px}
 .ico svg{width:24px;height:24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#hintBtn{min-width:0;padding:0 16px;gap:6px;background:#ffe14d;color:#5a2d00;box-shadow:0 5px 0 #e0a800}
+#hintBtn.empty{background:#fff;color:#9a8fb8;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+#hintBtn b{font-size:19px}
+footer .pill{padding:0 16px}
+#hArrow{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:5;display:none;flex-direction:row;align-items:center;gap:10px;pointer-events:none;width:max-content;max-width:94%}
+#hArrow.on{display:flex}
+#hArrow .c{flex:none;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 0 rgba(0,0,0,.15),0 0 0 10px rgba(255,225,77,.55);animation:hpulse 1s ease-in-out infinite}
+#hArrow .r{display:flex}#hArrow .c svg{width:44px;height:44px;color:#ff3f8e;animation:hnudge 1s ease-in-out infinite}
+#hArrow .t{background:#fff;color:#2b1a5e;padding:8px 14px;border-radius:16px;font-size:16px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.15);max-width:230px;line-height:1.25;text-align:left}
+@keyframes hpulse{50%{transform:scale(1.08)}}
+@keyframes hnudge{50%{transform:translateX(9px)}}
+#toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#2b1a5e;color:#fff;padding:12px 18px;border-radius:18px;font-size:16px;text-align:center;max-width:86vw;z-index:50;opacity:0;pointer-events:none;transition:.25s}
+#toast.on{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){#hArrow .c,#hArrow .c svg{animation:none}}
 </style>
 </head>
 <body>
@@ -62,7 +77,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <button id="vibBtn" class="pill">Vibreur : oui</button>
     </div>
   </div>
-  <div class="ver">v1.4</div>
+  <div class="ver">v1.5</div>
 </section>
 
 <style>
@@ -123,6 +138,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   </div>
   <footer>
     <button class="pill" id="undoBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Annuler</button>
+    <button class="pill" id="hintBtn" aria-label="Indice"><span aria-hidden="true">💡</span><b id="hintN">3</b></button>
     <button class="pill" id="resetBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg>Recommencer</button>
   </footer>
 </section>
@@ -149,7 +165,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 const $=id=>document.getElementById(id);
 const MAXL=150;
 const PAR=[8,6,8,8,5,11,10,11,10,8,11,8,9,10,11,12,15,12,12,14,14,16,18,16,17,12,19,20,20,16,21,18,18,16,23,18,21,15,24,17,18,22,25,25,23,18,24,19,18,22,23,21,23,21,22,21,28,22,29,22,26,23,20,20,25,21,26,22,26,18,24,20,21,22,27,23,22,17,21,16,22,19,23,27,25,21,24,22,22,25,20,19,26,18,27,22,18,21,28,22,27,17,21,23,24,20,16,23,28,29,21,23,21,24,22,23,22,19,25,23,30,21,21,22,22,22,27,23,22,25,21,23,24,20,25,21,22,27,20,28,21,26,29,23,18,25,17,26,18,20];
-const stars=(n,m)=>m<=PAR[n-1]?3:m<=PAR[n-1]+3?2:1;
+const starsRaw=(n,m)=>m<=PAR[n-1]?3:m<=PAR[n-1]+3?2:1;
+const stars=(n,m)=>Math.min(starsRaw(n,m),save.h&&save.h[n]?2:3);
 const NEED=w=>w*25;
 const total=()=>{let t=0;for(const n in save.b)t+=stars(+n,save.b[n]);return t};
 const open_=n=>total()>=NEED(Math.floor((n-1)/10));
@@ -307,7 +324,7 @@ function move(d){
   if(!r.cells.length){S.squash=performance.now();S.sqd=d;tone(140,.08,'triangle',.1);buzz(8);return}
   $('hint').style.opacity=0;
   if(!save.tip&&S.moves===0)setTimeout(()=>{if(S&&!S.won)$('tip').classList.add('on')},500);
-  S.undo.push({pos:S.pos,painted:S.painted.slice(),count:S.count,moves:S.moves});
+  S.undo.push({d,pos:S.pos,painted:S.painted.slice(),count:S.count,moves:S.moves});
   S.moves++;S.anim={from:S.pos,cells:r.cells,d,t0:performance.now(),dur:60+r.cells.length*34,done:0};S.ball.oh=1;
   tone(600,.1+r.cells.length*.015,'sine',.06,300);
 }
@@ -341,15 +358,16 @@ function loop(){
   };raf=requestAnimationFrame(f);
 }
 function win(){
-  S.won=true;$('tip').classList.remove('on');const n=S.n,b=save.b[n],rec=!b||S.moves<b,before=total();
-  if(rec)save.b[n]=S.moves;store();const after=total();
+  S.won=true;$('tip').classList.remove('on');const n=S.n,b=save.b[n],kOld=b?stars(n,b):0,kNew=Math.min(starsRaw(n,S.moves),S.hinted?2:3),rec=!b||kNew>kOld||(kNew===kOld&&S.moves<b),before=total();
+  if(rec){save.b[n]=S.moves;save.h=save.h||{};if(S.hinted)save.h[n]=1;else delete save.h[n]}store();const after=total();
   const nw=[];for(let w=1;w*10<MAXL;w++)if(before<NEED(w)&&after>=NEED(w))nw.push(w);
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.12),i*85));buzz([20,40,30]);
   setTimeout(()=>{
-    const k=stars(n,S.moves),P=PAR[n-1];
+    const k=kNew,P=PAR[n-1];
     $('stars').textContent=starTxt(k);
     $('wTitle').textContent=k===3?'Parfait !':['Bravo !','Pas mal !','Bien joué !'][n%3];
     $('wTxt').textContent=k===3?`Solution parfaite en ${S.moves} coups, impossible de faire mieux !`:`Peint en ${S.moves} coups. Le minimum possible est ${P} coups`+(rec&&b?' · nouveau record !':b&&!rec?` · ton record : ${b}`:'');
+    if(S.hinted){if(starsRaw(n,S.moves)===3){$('wTitle').textContent='Bien joué !';$('wTxt').textContent=`Solution parfaite en ${S.moves} coup${S.moves>1?'s':''} ! Mais avec un indice, c'est 2 ★ maximum. Rejoue ce niveau sans indice pour décrocher la 3e étoile.`}else $('wTxt').textContent+=' · Indice utilisé : 2 ★ maximum';}
     const nx=n+1,ok=nx<=MAXL&&open_(nx);
     $('unl').textContent=nw.length?`Nouveau monde débloqué : niveaux ${nw[0]*10+1} à ${nw[0]*10+10} !`:'';
     $('unl').style.display=nw.length?'':'none';
@@ -363,6 +381,29 @@ function win(){
 $('undoBtn').onclick=()=>{if(!S||S.anim||S.won||!S.undo.length)return;const u=S.undo.pop();S.pos=u.pos;S.painted=u.painted;S.count=u.count;S.moves=u.moves;repaint(R,S.painted);hud();tone(330,.08,'sine',.08)};
 $('tipOk').onclick=()=>{$('tip').classList.remove('on');save.tip=1;store()};
 $('resetBtn').onclick=()=>{if(S&&!S.anim)start(S.n)};
+
+// ---------- indices (3 par jour, partagés entre les 4 jeux) ----------
+const SOL=["03212130", "210230", "23012032", "23210302", "01230", "23010320132", "3212303012", "03210123230", "1013212301", "10103212", "03123023210", "21023012", "210230302", "0103232012", "30123021010", "023102301210", "130123103232103", "212012032102", "320121023030", "10123013012103", "23010321231230", "3212310120321203", "123030212101032130", "0123210232101301", "23010301201232123", "210230120323", "1010312321321032301", "01213012302103021032", "21030312321032310301", "1203021030101032", "203201032101232130302", "320121010230323230", "123010231031023201", "0132121201230303", "12102301210132321031032", "012323012321032123", "012132121032320302301", "213010321010123", "101213232101213010312303", "30120321030121012", "231030301321023103", "3230123210103232012032", "2103232321231013201321201", "1032310312132103012323101", "12320103230123212123010", "032102103213212301", "012323010231013201032323", "3201230130132312130", "303201213201210213", "0323021032101230212030", "03210321323103120303213", "103210232101230312323", "32123012103123023203230", "213010132130102320301", "1323121012301230210323", "103231032303210321303", "1021023012012323023101032121", "0323021010321230121030", "10232103232103213012132121230", "3012303230123210103212", "01230210103031231230321010", "03023212123230213012321", "12103232301030123210", "10321230120302130210", "3012123010103210230210302", "030123021030312302130", "10302130210123103010323201", "3103231031021303010132", "02310230121231021013231013", "232123010323201213", "102132103203123012301321", "01030123103123103103", "032132120312301201301", "0303212301321210301030", "321210301213023103232013012", "21030303012123210323123", "3010323230103021230101", "03010321212130312", "231012032312103013021", "0120302321213012", "1230210120301031232301", "1012030123032101232", "32132012130101230323210", "230101203212123012310312123", "0230212103021230120320132", "010321230301212032032", "232103021230213021230321", "1210230321012321210301", "2103212303010301321203", "0320302301203121232102301", "23010123030303012101", "3013212301203212102", "23013010102303032121012321", "021010212030312301", "212303012123023030101230121", "0132103103212310323201", "032010232302101012", "213030103232123232101", "3012323230102301213010301213", "0321032032120301203232", "301012123213010301030103232", "01210323210101023", "230121032120312303101", "01232103203102301021302", "301212323010103032321210", "21030103212012301012", "2130210121032323", "21203210132310301032301", "1212321301010301321021030232", "12301301213030312132130123232", "010321030230121231213", "12301012101032321210123", "210323010123032121032", "120301232103032310323203", "0101321231012310323012", "10321030210212301010232", "1232310121030320321012", "0120321231012032102", "0230130302121302302101230", "23230101203232102123030", "013010301021232030210323123103", "103023210301032132321", "103212302103010213021", "3012103010123103213210", "0123010132031201302323", "0120102301203013212132", "210301203021203021032103201", "32302101012123210301030", "2121030103230103030121", "1303101301323123123010123", "201231032013212301201", "30101230101012032301212", "230301230121230321321032", "10310230130301232121", "0123021230302103032120130", "013210321013212123010", "2101203212123030232321", "012102301021323103013212132", "03012303212310323201", "2102130123012031203210302121", "210321303012130130312", "03012323021023032121232130", "12032030210123201201321301201", "02301301013203210121023", "210323012302120123", "0123010210321201320321302", "10321213210312030", "12030212302102321023010103", "230121023032101032", "10323023210323201210"];
+const HK='bm_hint',DIRS=['le haut','la droite','le bas','la gauche'];
+const hintGet=()=>{let h=null;try{h=JSON.parse(localStorage.getItem(HK))}catch(e){}const t=new Date().toDateString();if(!h||h.d!==t)h={d:t,n:3};return h};
+const hintUI=()=>{const n=hintGet().n;$('hintN').textContent=n;$('hintBtn').classList.toggle('empty',n<=0)};
+let toastT=0;const toast=m=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)};
+const hA=document.createElement('div');hA.id='hArrow';hA.innerHTML='<div class="c"><i class="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></i></div><div class="t"></div>';$('wrap').appendChild(hA);
+let hState=null;
+$('hintBtn').onclick=()=>{
+  if(!S||S.won||S.anim)return;
+  if(hState&&hState.S===S&&hState.len===S.undo.length)return;
+  const sol=SOL[S.n-1];const hist=S.undo.map(u=>u.d);let k=0;while(k<hist.length&&k<sol.length&&hist[k]===+sol[k])k++;
+  if(k>=sol.length)return;
+  const h=hintGet();if(h.n<=0){toast('Plus d\'indice pour aujourd\'hui… Reviens demain, tu en auras 3 nouveaux !');return}
+  const back=hist.length-k;for(let i=0;i<back;i++)$('undoBtn').click();
+  h.n--;try{localStorage.setItem(HK,JSON.stringify(h))}catch(e){}hintUI();S.hinted=true;
+  const d=+sol[k];hA.querySelector('.r').style.transform='rotate('+[-90,0,90,180][d]+'deg)';
+  hA.querySelector('.t').innerHTML=(back?'Retour de '+back+' coup'+(back>1?'s':'')+' en arrière.<br>':'')+'Glisse vers <b>'+DIRS[d]+'</b>';
+  hA.classList.add('on');hState={S,len:S.undo.length};tone(880,.15,'triangle',.08);
+};
+setInterval(()=>{if(hState&&(hState.S!==S||hState.len!==S.undo.length||!$('game').classList.contains('on'))){hA.classList.remove('on');hState=null}},80);
+hintUI();addEventListener('focus',hintUI);document.addEventListener('visibilitychange',hintUI);
 $('nextBtn').onclick=()=>{$('win').classList.remove('on');if(open_(S.n+1))start(S.n+1);else show('levels')};
 $('againBtn').onclick=()=>{$('win').classList.remove('on');start(S.n)};
 
