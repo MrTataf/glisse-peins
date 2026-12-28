@@ -196,10 +196,10 @@ export let bl=[],pt=[];let t0=0,ent=0;
 function vider(){for(const p of pt){monde.remove(p.g);p.jette()}for(const b of bl){monde.remove(b.g);b.jette()}pt=[];bl=[];pa.length=0;glace.visible=false;inv.visible=false;fleches();fantome();ONDE=null}
 export const maintenant=()=>performance.now()/1000;
 export function monte(L,th,chap){
-  vider();const m=L.m==='m',ec=.86;pitch=.44;let z=0;const hs=[];
+  vider();const m=L.m==='m',ec=.62;pitch=.44;let z=0;const hs=[];
   L.bd.forEach((b,k)=>{const p=new Plateau(b,th,m?[th.c[k]]:L.m==='c'?th.c:[th.c[0]]);pt.push(p);monde.add(p.g);hs.push(p.h)});
   const H=hs.reduce((a,b)=>a+b,0)+(m?ec:0),W=Math.max(...pt.map(p=>p.w));z=-H/2;pt.forEach((p,k)=>{p.z=z+p.h/2;p.g.position.z=p.z;z+=p.h+ec});
-  if(m){glace.visible=true;glace.scale.y=W*.8;glace.position.set(0,-.1,-H/2+hs[0]+ec/2);inv.visible=true;inv.position.set(0,-.1,-H/2+hs[0]+ec/2);invS=Math.min(1.55,Math.max(1.1,W*.2));invT=invX=1;invP=0;dessineInv(th.c[0],th.c[1])}
+  if(m){glace.visible=true;glace.scale.y=W*.8;glace.position.set(0,-.1,-H/2+hs[0]+ec/2);inv.visible=true;inv.position.set(0,-.1,-H/2+hs[0]+ec/2);invS=W*.11;invT=invX=1;invP=0;dessineInv(th.c[0],th.c[1])}
   L.billes.forEach(b=>{const o=new Bille(th.c[b.c],{echo:b.echo,chap});o.pl=pt[b.b];bl.push(o);monde.add(o.g)});
   boite(W,H,HM);ent=t0=maintenant();cadre();
 }

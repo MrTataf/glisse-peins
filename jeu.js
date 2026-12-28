@@ -1,7 +1,7 @@
 import {D,MIR,MODES,MAXL,PAR,niveau,debut,copie,peindre,plan} from './regles.js';
 import {son,opt,reveil,reglages,ambiance} from './son.js';
 import * as S from './scene.js';
-const VERSION='3.2';
+const VERSION='3.3';
 const $=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const NOM={g:'Glisse',m:'Miroir',c:'Couleurs',e:'Écho'},CLE={g:'gp_v1',m:'mi_v1',c:'co_v1',e:'ec_v1'};
 const lis=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}};
