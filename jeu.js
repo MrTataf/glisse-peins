@@ -1,7 +1,7 @@
 import {D,MIR,MODES,MAXL,PAR,niveau,debut,copie,peindre,plan} from './regles.js';
 import {son,opt,reveil,reglages,ambiance} from './son.js';
 import * as S from './scene.js';
-const VERSION='3.0';
+const VERSION='3.1';
 const $=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const NOM={g:'Glisse',m:'Miroir',c:'Couleurs',e:'Écho'},CLE={g:'gp_v1',m:'mi_v1',c:'co_v1',e:'ec_v1'};
 const lis=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}};
@@ -135,7 +135,7 @@ function gagne(i){
   const g=$('#fg');g.replaceChildren();
   if(jour)g.append(el('p','bon feu',`<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-4 2.500-6.500C10 8.500 10.500 10 10.500 11 12.500 9 12.500 5 12 2z"/></svg><b>${O.serie}</b> jour${O.serie>1?'s':''}${plus?' &nbsp;·&nbsp; +1 indice':''}`));
   if(w>0)g.append(el('p','bon',`Monde ouvert : <b>${S.MONDES[w].nom}</b>`));
-  if(c>0){const b=el('button','bon ch');b.append(portrait(c),el('span','',`<b>${S.CHAPEAUX[c][0]}</b>`),el('em','','Mettre'));b.onclick=()=>{O.chap=c;O.vu=Math.max(O.vu,c);optS();for(const o of S.bl)o.met(c);son.cadeau();b.querySelector('em').textContent='✓'};g.append(b)}
+  if(c>0){const b=el('button','bon ch');b.append(S.portraits([c],220,()=>S.bl[0].col)[0],el('span','',`<small>Nouveau look</small><b>${S.CHAPEAUX[c][0]}</b>`),el('em','','Essayer'));calezone();b.onclick=()=>{O.chap=c;O.vu=Math.max(O.vu,c);optS();for(const o of S.bl)o.met(c);son.cadeau();b.querySelector('em').textContent='✓'};g.append(b)}
   if(!jour&&nx<=MAXL&&!peut)g.append(el('p','bon',`${NOM[m]} ${nx} : <b>${t}/${BESOIN(mondeDe(nx))}</b> ${ETO}`));
   $('#fs').innerHTML=tri(0);$('#fn').textContent=jour?'Accueil':peut?'Suivant':'Niveaux';
   $('#fn').onclick=()=>{son.clic();if(peut)lance(m,nx);else retour()};$('#fr').onclick=()=>{son.clic();lance(m,n,jour)};

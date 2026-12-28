@@ -225,8 +225,8 @@ export function rendu(mode,etats){
 }
 // portraits des chapeaux pour la collection
 export function portraits(n,px,col){const r=[],W=innerWidth,H=innerHeight,op=pr,env=monde.children.map(c=>c.visible),z=zone,c0=coins;monde.children.forEach(c=>c.visible=false);const fv=fe.visible,gv=fl.map(f=>f.visible);fe.visible=false;fl.forEach(f=>f.visible=false);const cnt=gp.count;gp.count=0;
-  const c2=new T.PerspectiveCamera(24,1,.1,50),d=V(0,Math.cos(1.05),Math.sin(1.05));c2.position.copy(d).multiplyScalar(3.7).add(V(0,.47,0));c2.lookAt(0,.47,0);const oq=cam.quaternion.clone();cam.quaternion.copy(c2.quaternion);const oy=ombre.position.y;ombre.position.y=0;
+  const c2=new T.PerspectiveCamera(24,1,.1,50),d=V(0,Math.cos(1.05),Math.sin(1.05));c2.position.copy(d).multiplyScalar(3.7).add(V(0,.47,0));c2.lookAt(0,.47,0);const oq=cam.quaternion.clone();cam.quaternion.copy(c2.quaternion);const oy=ombre.position.y,ov=ombre.visible;ombre.visible=false;
   ren.setPixelRatio(1);ren.setSize(px,px,false);const ms=monde.scale.x;monde.scale.setScalar(1);const mp=monde.position.y;monde.position.y=0;
-  for(let k=0;k<n;k++){const b=new Bille(col(k),{chap:k});b.pose(0,0,0);b.clin=1;b.maj(0,.016,'');monde.add(b.g);ren.render(sc,c2);const c=mk(px,px);c.getContext('2d').drawImage(cv,0,0);r.push(c);monde.remove(b.g);b.jette()}
-  monde.children.forEach((c,i)=>c.visible=env[i]);fe.visible=fv;fl.forEach((f,i)=>f.visible=gv[i]);gp.count=cnt;cam.quaternion.copy(oq);ombre.position.y=oy;monde.scale.setScalar(ms);monde.position.y=mp;pr=op;taille();return r}
+  for(const k of Array.isArray(n)?n:Array(n).keys()){const b=new Bille(col(k),{chap:k});b.pose(0,0,0);b.clin=1;b.maj(0,.016,'');monde.add(b.g);ren.render(sc,c2);const c=mk(px,px);c.getContext('2d').drawImage(cv,0,0);r.push(c);monde.remove(b.g);b.jette()}
+  monde.children.forEach((c,i)=>c.visible=env[i]);fe.visible=fv;fl.forEach((f,i)=>f.visible=gv[i]);gp.count=cnt;cam.quaternion.copy(oq);ombre.position.y=oy;ombre.visible=ov;monde.scale.setScalar(ms);monde.position.y=mp;pr=op;taille();return r}
 export {ren,cam,sc,ombre};
