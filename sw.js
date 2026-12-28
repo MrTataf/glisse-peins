@@ -1,38 +1,13 @@
-// Billes Malines — service worker
-// Pages HTML : toujours la version en ligne (sans cache), sinon la copie hors connexion.
-// Images et autres fichiers : copie locale, rafraîchie en arrière-plan.
-const V = 'bm-2.1'; // à changer à chaque mise en ligne : les joueurs reçoivent la nouvelle version au passage par l'accueil
-const CORE = ['./', 'index.html', 'glisse.html', 'miroir.html', 'couleurs.html', 'echo.html',
-  'billes2.webmanifest', 'bm-icon-192.png', 'bm-icon-512.png'];
-
-self.addEventListener('install', e => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u =>
-    fetch(u, { cache: 'no-cache' }).then(r => r.ok && c.put(u, r)).catch(() => {})))));
-});
-
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== V).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
-
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const isPage = req.mode === 'navigate' || req.destination === 'document' || /\.html?$|\/$/.test(new URL(req.url).pathname);
-  if (isPage) {
-    e.respondWith(
-      fetch(req, { cache: 'no-cache' })
-        .then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(k => k.put(req, c)); } return r; })
-        .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
-    );
-    return;
-  }
-  e.respondWith(
-    caches.match(req).then(hit => {
-      const net = fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(k => k.put(req, c)); } return r; }).catch(() => hit);
-      return hit || net;
-    })
-  );
+// Billes Malines : jouable sans réseau, et toujours à jour dès qu'il y en a
+const V='bm-3.0';
+const CORE=['./','index.html','jeu.js','regles.js','niveaux.js','son.js','scene.js','three.js','police.woff2','carte-g.webp','carte-m.webp','carte-c.webp','carte-e.webp','billes2.webmanifest','bm-icon-192.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('bm-')&&x!==V||x.startsWith('gp-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+  const u=new URL(e.request.url);
+  if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('.apk'))return;
+  const dedans=u.pathname.startsWith(new URL('./',location).pathname);
+  // les fichiers du jeu viennent tous de la même version : jamais de mélange entre deux mises à jour
+  if(dedans)return e.respondWith(caches.open(V).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request.url,{cache:'no-cache'}).catch(x=>e.request.mode==='navigate'?caches.match('index.html'):Promise.reject(x))));
+  e.respondWith(fetch(e.request).then(r=>{if(r.ok&&u.pathname.startsWith('/jeux/')){const k=r.clone();caches.open(V).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||Response.error())));
 });
