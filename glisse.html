@@ -77,7 +77,7 @@ footer .pill{padding:0 16px}
       <button id="vibBtn" class="pill">Vibreur : oui</button>
     </div>
   </div>
-  <div class="ver">v1.5</div>
+  <div class="ver">v1.6</div>
 </section>
 
 <style>
@@ -460,7 +460,12 @@ function confetti(th){
 cloudLoad();homeUI();document.fonts&&document.fonts.ready.then(()=>{if($('home').classList.contains('on'))homeUI()});
 }
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+<script>(function(){if(!('serviceWorker'in navigator)||location.protocol!=='https:')return;const w=navigator.serviceWorker,avant=!!w.controller;let neuve=false;const home=()=>{const h=document.getElementById('home');return !!h&&h.classList.contains('on')&&!document.querySelector('#win.on')};
+w.addEventListener('controllerchange',()=>{if(!avant)return;neuve=true;if(home())location.reload()});
+w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
+new MutationObserver(()=>{if(neuve&&home())location.reload()}).observe(document.getElementById('home'),{attributes:true,attributeFilter:['class','hidden']})})();
+// plein écran dès le premier appui sur un téléphone (cache la barre du haut)
+if(matchMedia('(pointer:coarse)').matches)addEventListener('click',e=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!e.target.closest('input,textarea,select,a'))d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});
 try{document.getElementById('toMenu').href='./'+location.hash}catch(e){}
 </script>
 </body>

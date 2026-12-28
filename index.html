@@ -23,7 +23,7 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle
 h1{position:relative;margin:4px 0 0;font-size:clamp(30px,9vw,44px);line-height:1;text-shadow:0 4px 0 #3d25a8,0 10px 22px rgba(0,0,0,.2);transform:rotate(-2deg)}
 .sub{position:relative;margin:10px 0 0;font-size:16px}
 .by{display:inline-block;background:rgba(255,255,255,.25);padding:2px 12px;border-radius:99px;margin-left:2px;letter-spacing:.3px}
-main{position:relative;flex:1;min-height:0;width:100%;max-width:460px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;padding:18px 2px 22px}
+main{position:relative;flex:1;min-height:0;width:100%;max-width:460px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;padding:18px 2px 20px}
 a.card{container-type:inline-size;position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border-radius:28px;text-decoration:none;color:#fff;text-align:center;box-shadow:0 7px 0 rgba(0,0,0,.2),0 14px 30px rgba(40,0,80,.25);transition:transform .1s,box-shadow .1s;animation:pop .5s cubic-bezier(.2,1.7,.4,1) both}
 a.card:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 a.card:focus-visible{outline:4px solid #fff;outline-offset:4px}
@@ -39,7 +39,22 @@ a.card svg{flex:0 1 auto;min-height:0;width:min(30vw,17vh,130px);height:min(30vw
 .txt i{font-style:normal;font-size:14px;background:rgba(255,255,255,.28);padding:3px 10px;border-radius:99px;white-space:nowrap}
 .new{position:absolute;top:-9px;right:8px;background:#ffe14d;color:#5a2d00;font-size:13px;padding:3px 9px;border-radius:99px;box-shadow:0 3px 0 #e0a800;transform:rotate(4deg);display:none}
 .new.on{display:block}
-.ver{position:fixed;right:14px;bottom:max(8px,env(safe-area-inset-bottom));font-size:13px;font-weight:500;opacity:.7}
+#sig{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;font-size:13px;font-weight:500;color:rgba(255,255,255,.8);margin-top:-8px;white-space:nowrap}
+#sig button{min-height:44px;padding:0 6px;border:none;background:none;color:#fff;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#autres{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;background:linear-gradient(160deg,#7b5cff,#ff7ac6);padding:max(14px,env(safe-area-inset-top)) 16px 0}
+#autres[hidden]{display:none}
+#autres .tete{width:100%;max-width:520px;display:flex;align-items:center;gap:12px;padding-bottom:12px}
+#autres h2{margin:0;font-size:clamp(26px,7.5vw,34px);text-shadow:0 3px 0 #3d25a8;transform:rotate(-1.5deg)}
+#raut{flex:none;width:48px;height:48px;border:none;border-radius:16px;background:#fff;color:#3d25a8;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 rgba(0,0,0,.18);cursor:pointer}
+#raut svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+#aliste{flex:1;min-height:0;width:100%;max-width:520px;overflow-y:auto;touch-action:pan-y;scrollbar-width:none;display:flex;flex-direction:column;gap:16px;padding:4px 2px calc(24px + env(safe-area-inset-bottom))}
+#aliste a{display:block;color:#fff;text-decoration:none;background:rgba(255,255,255,.18);border-radius:26px;padding:10px 10px 14px;box-shadow:0 6px 0 rgba(0,0,0,.14)}
+#aliste a:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+#aliste img{display:block;width:100%;aspect-ratio:800/420;object-fit:cover;border-radius:18px;background:rgba(255,255,255,.2)}
+#aliste b{display:block;font-size:22px;margin:10px 6px 2px;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+#aliste i{display:block;font-style:normal;font-weight:500;font-size:15px;margin:0 6px;opacity:.92}
+#aliste .vide{text-align:center;opacity:.85;margin-top:30px}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -97,7 +112,8 @@ a.card svg{flex:0 1 auto;min-height:0;width:min(30vw,17vh,130px);height:min(30vw
     <div class="txt"><b>Écho</b><span>Ta bille fantôme refait ton coup d'avant.</span><i id="eS">150 niveaux</i></div>
   </a>
 </main>
-<div class="ver">MrTataf · v1.9</div>
+<div id="sig"><span>MrTataf</span><span>V2.0</span><button id="baut" type="button">Autres jeux</button></div>
+<section id="autres" hidden><div class="tete"><button id="raut" type="button" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Autres jeux</h2></div><div id="aliste"></div></section>
 <script>
 {
 const tg=window.Telegram&&Telegram.WebApp,inTG=!!(tg&&tg.initData);
@@ -114,7 +130,21 @@ for(const a of document.querySelectorAll('a.card'))a.addEventListener('click',()
 const K={gS:'gp_v1',mS:'mi_v1',cS:'co_v1',eS:'ec_v1'};for(const id in K){V[id]=done(loc(K[id]));show(id,V[id])}
 const cloud=inTG&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9')?tg.CloudStorage:null;
 if(cloud)try{cloud.getItems(Object.values(K),(e,v)=>{if(e||!v)return;for(const id in K){V[id]=Math.max(V[id],done(v[K[id]]));show(id,V[id])}})}catch(e){}
-if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+// ---------- autres jeux ----------
+const ICI='glisse-peins',EXCLUS=['bong','bong-duel','pas-de-pitie','duel-du-jour','rien-ne-marette'];
+const aut=document.getElementById('autres'),al=document.getElementById('aliste');
+document.getElementById('baut').onclick=async()=>{aut.hidden=false;al.scrollTop=0;if(al.children.length&&!al.querySelector('.vide'))return;
+  try{const r=await(await fetch('../jeux/liste.json',{cache:'no-cache'})).json();
+    al.replaceChildren(...r.filter(j=>j&&j.id&&j.id!==ICI&&!EXCLUS.includes(j.id)).map(j=>{const a=document.createElement('a'),i=new Image(),b=document.createElement('b'),t=document.createElement('i');
+      a.href='https://mrtataf.github.io/'+encodeURIComponent(j.id)+'/';i.src='../jeux/'+encodeURIComponent(j.id)+'.jpg';i.alt='';i.loading='lazy';b.textContent=j.nom||'';t.textContent=j.mot||'';a.append(i,b,t);return a}))}
+  catch(e){const p=document.createElement('p');p.className='vide';p.textContent='Pas de connexion';al.replaceChildren(p)}};
+document.getElementById('raut').onclick=()=>{aut.hidden=true};
+(function(){if(!('serviceWorker'in navigator)||location.protocol!=='https:')return;const w=navigator.serviceWorker,avant=!!w.controller;let neuve=false;const home=()=>{return document.getElementById('autres').hidden};
+w.addEventListener('controllerchange',()=>{if(!avant)return;neuve=true;if(home())location.reload()});
+w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
+new MutationObserver(()=>{if(neuve&&home())location.reload()}).observe(document.getElementById('autres'),{attributes:true,attributeFilter:['class','hidden']})})();
+// plein écran dès le premier appui sur un téléphone (cache la barre du haut)
+if(matchMedia('(pointer:coarse)').matches)addEventListener('click',e=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!e.target.closest('input,textarea,select,a'))d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});
 }
 </script>
 </body>
