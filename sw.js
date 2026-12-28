@@ -1,5 +1,5 @@
 // Billes Malines : jouable sans réseau, et toujours à jour dès qu'il y en a
-const V='bm-3.1';
+const V='bm-3.2';
 const CORE=['./','index.html','jeu.js','regles.js','niveaux.js','son.js','scene.js','three.js','police.woff2','carte-g.webp','carte-m.webp','carte-c.webp','carte-e.webp','billes2.webmanifest','bm-icon-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('bm-')&&x!==V||x.startsWith('gp-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

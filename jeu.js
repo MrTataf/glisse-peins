@@ -1,7 +1,7 @@
 import {D,MIR,MODES,MAXL,PAR,niveau,debut,copie,peindre,plan} from './regles.js';
 import {son,opt,reveil,reglages,ambiance} from './son.js';
 import * as S from './scene.js';
-const VERSION='3.1';
+const VERSION='3.2';
 const $=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const NOM={g:'Glisse',m:'Miroir',c:'Couleurs',e:'Écho'},CLE={g:'gp_v1',m:'mi_v1',c:'co_v1',e:'ec_v1'};
 const lis=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}};
@@ -98,7 +98,7 @@ function flecher(d){const pl=plan(P.L,P.e,d),l=[];P.L.billes.forEach((b,i)=>{if(
 function montreAide(){if(P.tuto&&!P.anim&&!P.fini){const k=surVoie();if(k===P.hist.length&&k<P.L.sol.length)return flecher(P.L.sol[k])}if(P.fl){S.fleches();P.fl=false}}
 function joue(d){
   if(!P||P.fini||ecran!=='jeu')return;if(P.anim){P.file=d;return}
-  const t=S.maintenant(),pl=plan(P.L,P.e,d);S.fleches();P.fl=false;
+  const t=S.maintenant(),pl=plan(P.L,P.e,d);S.fleches();P.fl=false;S.sens(d);
   pl.dir.forEach((x,i)=>{if(!P.L.billes[i].echo)S.bl[i].regarde(D[x][0],D[x][1])});
   if(!pl.vagues.length){pl.dir.forEach((x,i)=>{if(!P.L.billes[i].echo)S.bl[i].tape(x,t)});son.mur();vibre(1);montreAide();return}
   P.hist.push({d,e:copie(P.e),c:P.coups});P.coups++;P.e.pos=pl.pos;P.e.last=pl.last;P.anim={v:pl.vagues,k:0};P.k=0;vague(t);hud();

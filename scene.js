@@ -170,6 +170,12 @@ function chevron(col){const s=new T.Shape(),p=[[-.2,-.1],[0,.12],[.2,-.1],[.2,.0
 const ANG=[0,-Math.PI/2,Math.PI,Math.PI/2];
 const fl=[0,1,2].map(()=>{const g=new T.Group();for(let i=0;i<3;i++)g.add(chevron('#ffd21f'));g.visible=false;sc.add(g);return g}),fe=chevron('#ffffff');fe.visible=false;sc.add(fe);
 const glace=new T.Mesh(new T.CapsuleGeometry(.09,1,8,20),new T.MeshPhysicalMaterial({color:'#ffffff',roughness:.02,metalness:.9,clearcoat:1}));glace.rotation.z=Math.PI/2;glace.visible=false;glace.castShadow=true;monde.add(glace);
+// Miroir : deux flèches opposées, chacune de la couleur de sa bille ; elles se retournent avec le geste
+const inv=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(mk(256,256)),transparent:true,depthTest:false,depthWrite:false,toneMapped:false,side:T.DoubleSide}));inv.renderOrder=20;inv.visible=false;monde.add(inv);inv.material.map.colorSpace=T.SRGBColorSpace;
+let invS=1,invT=1,invX=1,invP=0;
+function dessineInv(c1,c2){const clair=[c1,c2].some(q=>{const k=new T.Color(q);return .21*k.r+.72*k.g+.07*k.b>.5});const c=inv.material.map.image,x=c.getContext('2d');x.clearRect(0,0,256,256);x.fillStyle='rgba(20,0,60,.28)';x.beginPath();x.arc(128,136,116,0,7);x.fill();x.fillStyle=clair?'#241452':'#fff';x.beginPath();x.arc(128,126,116,0,7);x.fill();
+  x.lineWidth=23;x.lineCap=x.lineJoin='round';const f=(y,s,q)=>{x.strokeStyle=q;x.beginPath();x.moveTo(128-s*60,y);x.lineTo(128+s*58,y);x.moveTo(128+s*28,y-30);x.lineTo(128+s*60,y);x.lineTo(128+s*28,y+30);x.stroke()};f(86,1,c1);f(166,-1,c2);inv.material.map.needsUpdate=true}
+export function sens(d){if(d===1||d===3){invT=d===1?1:-1;invP=1}}
 const ombre=new T.Mesh(new T.PlaneGeometry(120,120),new T.ShadowMaterial({opacity:.26}));ombre.rotation.x=-Math.PI/2;ombre.receiveShadow=true;sc.add(ombre);
 
 // ---------- cadrage ----------
@@ -187,13 +193,13 @@ function boite(w,h,haut){coins=[];for(const x of[-w/2,w/2])for(const z of[-h/2,h
 
 // ---------- scènes ----------
 export let bl=[],pt=[];let t0=0,ent=0;
-function vider(){for(const p of pt){monde.remove(p.g);p.jette()}for(const b of bl){monde.remove(b.g);b.jette()}pt=[];bl=[];pa.length=0;glace.visible=false;fleches();fantome();ONDE=null}
+function vider(){for(const p of pt){monde.remove(p.g);p.jette()}for(const b of bl){monde.remove(b.g);b.jette()}pt=[];bl=[];pa.length=0;glace.visible=false;inv.visible=false;fleches();fantome();ONDE=null}
 export const maintenant=()=>performance.now()/1000;
 export function monte(L,th,chap){
-  vider();const m=L.m==='m',ec=.62;pitch=.44;let z=0;const hs=[];
+  vider();const m=L.m==='m',ec=.86;pitch=.44;let z=0;const hs=[];
   L.bd.forEach((b,k)=>{const p=new Plateau(b,th,m?[th.c[k]]:L.m==='c'?th.c:[th.c[0]]);pt.push(p);monde.add(p.g);hs.push(p.h)});
   const H=hs.reduce((a,b)=>a+b,0)+(m?ec:0),W=Math.max(...pt.map(p=>p.w));z=-H/2;pt.forEach((p,k)=>{p.z=z+p.h/2;p.g.position.z=p.z;z+=p.h+ec});
-  if(m){glace.visible=true;glace.scale.y=W*.8;glace.position.set(0,-.1,-H/2+hs[0]+ec/2)}
+  if(m){glace.visible=true;glace.scale.y=W*.8;glace.position.set(0,-.1,-H/2+hs[0]+ec/2);inv.visible=true;inv.position.set(0,-.1,-H/2+hs[0]+ec/2);invS=Math.min(1.55,Math.max(1.1,W*.2));invT=invX=1;invP=0;dessineInv(th.c[0],th.c[1])}
   L.billes.forEach(b=>{const o=new Bille(th.c[b.c],{echo:b.echo,chap});o.pl=pt[b.b];bl.push(o);monde.add(o.g)});
   boite(W,H,HM);ent=t0=maintenant();cadre();
 }
@@ -211,7 +217,7 @@ export function rendu(mode,etats){
   const t=maintenant(),dt=Math.min(.05,t-tp||.016);tp=t;
   if(mode==='accueil'){for(const b of bl){b.vy-=11*dt;b.y+=b.vy*dt;if(b.y<0){if(b.vy<-1.2)b.tape(0,t);b.y=0;b.vy=b.vy<-1.6?-b.vy*.38:0;if(!b.vy&&Math.random()<dt*.16){b.vy=2.6+Math.random()*1.4}}
       b.sw=Math.sin(t*.9+b.i*1.7)*.05;const x=b.hx+b.sw;b.roule(x-(b.px??x),0);b.px=x;b.pose(x,b.y,0);if(Math.random()<dt*.5)b.regarde((Math.random()-.5)*1.6,(Math.random()-.4)*.9);b.sq.scale.set(1,1,1);b.maj(t,dt,b.y>.25?'joie':'')}}
-  else{const e=Math.min(1,(t-ent)/.55),k=1-(1-e)**3*(1-e*1.6*0),s=e<1?.72+.28*(1+2.2*(e-1)**3+1.2*(e-1)**2):1;monde.scale.setScalar(s);monde.position.y=e<1?(1-k)*-1.2:0;
+  else{if(inv.visible){invX+=(invT-invX)*Math.min(1,dt*14);invP=Math.max(0,invP-dt*4);const k=invS*(1+.16*Math.sin(invP*Math.PI));inv.scale.set((Math.abs(invX)<.05?.05:invX)*k,k,1);inv.quaternion.copy(cam.quaternion)}const e=Math.min(1,(t-ent)/.55),k=1-(1-e)**3*(1-e*1.6*0),s=e<1?.72+.28*(1+2.2*(e-1)**3+1.2*(e-1)**2):1;monde.scale.setScalar(s);monde.position.y=e<1?(1-k)*-1.2:0;
     bl.forEach((b,i)=>{const c=Math.min(1,Math.max(0,(t-ent-.15-i*.08)/.4));b.saut=c<1?(1-c*c)*3:etats[i]==='joie'?Math.abs(Math.sin((t+i*.13)*7))*.34:0;b.maj(t,dt,etats[i])})}
   if(mode==='accueil'){monde.scale.setScalar(1);monde.position.y=0}
   for(const p of pt){p.u.uT.value=t;p.u.uO.value.z=-9}if(ONDE&&pt[ONDE.k])pt.forEach((p,k)=>p.u.uO.value.set(k===ONDE.k?ONDE.x:p.b.w/2,k===ONDE.k?ONDE.y:p.b.h/2,(t-ONDE.t)*13-1));
