@@ -471,8 +471,8 @@ function confetti(th){
   requestAnimationFrame(f);
 }
 
-(function(){if(!('serviceWorker'in navigator)||location.protocol!=='https:')return;const w=navigator.serviceWorker,avant=!!w.controller;let neuve=false;const home=()=>{const h=document.getElementById('home');return !!h&&h.classList.contains('on')&&!document.querySelector('#win.on')};
-w.addEventListener('controllerchange',()=>{if(!avant)return;neuve=true;if(home())location.reload()});
+(function(){if(!('serviceWorker'in navigator)||location.protocol!=='https:')return;const w=navigator.serviceWorker;let avant=!!w.controller;let neuve=false;const home=()=>{const h=document.getElementById('home');return !!h&&h.classList.contains('on')&&!document.querySelector('#win.on')};
+w.addEventListener('controllerchange',()=>{if(!avant){avant=true;return}neuve=true;if(home())location.reload()});
 w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
 new MutationObserver(()=>{if(neuve&&home())location.reload()}).observe(document.getElementById('home'),{attributes:true,attributeFilter:['class','hidden']})})();
 // plein écran dès le premier appui sur un téléphone (cache la barre du haut)
